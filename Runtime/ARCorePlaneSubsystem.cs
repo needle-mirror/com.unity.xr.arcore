@@ -1,6 +1,6 @@
+using System;
 using System.Runtime.InteropServices;
 using Unity.Collections;
-using Unity.Jobs;
 using Unity.Collections.LowLevel.Unsafe;
 using Unity.XR.CoreUtils;
 using UnityEngine.Scripting;
@@ -21,58 +21,39 @@ namespace UnityEngine.XR.ARCore
 
             public override void Stop() => UnityARCore_planeTracking_stopTracking();
 
-            public override unsafe void GetBoundary(
+            public override XRPlaneGeometry GetPlaneGeometry(TrackableId trackableId)
+            {
+                var boundary = default(NativeArray<Vector2>);
+                CopyBoundary(trackableId, Allocator.Temp, ref boundary);
+                return boundary.IsCreated ? new XRPlaneGeometry(boundary, default, default) : default;
+            }
+
+            [Obsolete]
+            public override void GetBoundary(
+                TrackableId trackableId, Allocator allocator, ref NativeArray<Vector2> boundary)
+                => CopyBoundary(trackableId, allocator, ref boundary);
+
+            static unsafe void CopyBoundary(
                 TrackableId trackableId, Allocator allocator, ref NativeArray<Vector2> boundary)
             {
-                int numPoints;
-                var plane = UnityARCore_planeTracking_acquireBoundary(trackableId, out numPoints);
+                var plane = UnityARCore_planeTracking_acquireBoundary(trackableId, out var numPoints);
 
                 NativeArrayUtils.EnsureExactSize(ref boundary, numPoints, allocator);
 
-                if (UnityARCore_planeTracking_tryCopyBoundary(plane, boundary.GetUnsafePtr()))
-                {
-                    // Flip handedness and winding order
-                    var flipHandednessHandle = new FlipBoundaryHandednessJob
-                    {
-                        vertices = boundary
-                    }.Schedule(numPoints, 1);
-
-                    new FlipBoundaryWindingJob
-                    {
-                        vertices = boundary
-                    }.Schedule(flipHandednessHandle).Complete();
-                }
-                else
+                if (!UnityARCore_planeTracking_tryCopyBoundary(plane, boundary.GetUnsafePtr()))
                 {
                     boundary.Dispose();
+                    return;
                 }
-            }
 
-            struct FlipBoundaryWindingJob : IJob
-            {
-                public NativeArray<Vector2> vertices;
-
-                public void Execute()
+                // ARCore is right-handed. Negating y converts to left-handed but also reverses the winding order,
+                // so reverse the vertex order to restore it.
+                for (var i = 0; i < boundary.Length; i++)
                 {
-                    var half = vertices.Length / 2;
-                    for (int i = 0; i < half; ++i)
-                    {
-                        var j = vertices.Length - 1 - i;
-                        (vertices[j], vertices[i]) = (vertices[i], vertices[j]);
-                    }
+                    boundary[i] = new Vector2(boundary[i].x, -boundary[i].y);
                 }
-            }
 
-            struct FlipBoundaryHandednessJob : IJobParallelFor
-            {
-                public NativeArray<Vector2> vertices;
-
-                public void Execute(int index)
-                {
-                    vertices[index] = new Vector2(
-                         vertices[index].x,
-                        -vertices[index].y);
-                }
+                boundary.AsSpan().Reverse();
             }
 
             public override unsafe TrackableChanges<XRPlane> GetChanges(
@@ -166,6 +147,7 @@ namespace UnityEngine.XR.ARCore
                 supportsBoundaryVerticesDelegate = () => true,
                 supportsClassificationDelegate = () => false,
                 supportsPlaneSubsumptionDelegate = () => true,
+                supportedGeometryDelegate = () => PlaneGeometryType.BoundaryVertices,
             };
 
             XRPlaneSubsystemDescriptor.Register(cinfo);

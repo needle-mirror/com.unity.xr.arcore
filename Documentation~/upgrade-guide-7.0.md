@@ -37,6 +37,15 @@ The URI-based methods take a URI instead of a file path. For more information, r
 
 To upgrade, use [`ARCoreCameraSubsystem.backgroundShaderNames`](xref:UnityEngine.XR.ARCore.ARCoreCameraSubsystem.backgroundShaderNames) instead.
 
+## Built-in Render Pipeline support is removed
+
+The Built-in Render Pipeline is not supported in Unity 7000.0. Google ARCore plug-in 7.0 removes its Built-in Render Pipeline code path for Vulkan rendering.
+
+To upgrade your project:
+
+1. Set up your project to use the [Universal Render Pipeline](xref:urp-install-urp-into-a-project).
+1. Add the `ARCommandBufferSupportRendererFeature` to your Universal Renderer. Refer to [Set the Graphics API](xref:arcore-project-config#graphics-api) for instructions.
+
 ## Additional resources
 
 - [What's new in version 7.0](xref:arcore-whats-new)

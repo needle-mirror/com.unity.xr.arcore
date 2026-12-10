@@ -228,7 +228,11 @@ namespace UnityEditor.XR.ARCore
         {
             // In editor versions 2021.1 and above, a warning is already shown for IL2CPP with ARMv7 only build config.
             // So, we only need to check for Mono scripting backend.
+            // Newer editors mark Mono2x obsolete because they no longer support Mono; the check
+            // still matters on older editors that can build with Mono.
+#pragma warning disable CS0618
             if (PlayerSettings.GetScriptingBackend(NamedBuildTarget.Android) == ScriptingImplementation.Mono2x)
+#pragma warning restore CS0618
             {
                 Debug.LogWarning("Missing ARM64 architecture which is required for Android 64-bit devices. See https://developers.google.com/ar/64bit.\nSelect IL2CPP  in 'Project Settings > Player > Other Settings > Scripting Backend' and select ARM64 in 'Project Settings > Player > Other Settings > Target Architectures'.");
             }

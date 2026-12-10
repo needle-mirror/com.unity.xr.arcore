@@ -26,7 +26,6 @@ Shader "Unlit/ARCoreBackground/AfterOpaques"
             Cull Off
             ZTest GEqual
             ZWrite On
-            Lighting Off
             LOD 100
             Tags
             {
@@ -161,7 +160,6 @@ Shader "Unlit/ARCoreBackground/AfterOpaques"
             Cull Off
             ZTest LEqual
             ZWrite On
-            Lighting Off
             LOD 100
             Tags
             {
@@ -306,7 +304,6 @@ Shader "Unlit/ARCoreBackground/AfterOpaques"
             Cull Off
             ZTest GEqual
             ZWrite On
-            Lighting Off
             LOD 100
             Tags
             {
@@ -460,7 +457,6 @@ Shader "Unlit/ARCoreBackground/AfterOpaques"
             Cull Off
             ZTest LEqual
             ZWrite On
-            Lighting Off
             LOD 100
             Tags
             {

@@ -26,7 +26,6 @@ Shader "Unlit/ARCoreBackground"
             Cull Off
             ZTest Always
             ZWrite On
-            Lighting Off
             LOD 100
             Tags
             {
@@ -170,7 +169,6 @@ Shader "Unlit/ARCoreBackground"
             Cull Off
             ZTest Always
             ZWrite On
-            Lighting Off
             LOD 100
             Tags
             {

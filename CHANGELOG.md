@@ -8,6 +8,22 @@ All notable changes to this package will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [7.0.0-pre.2] - 2026-12-10
+
+### Added
+
+- Added support for [XRPlaneSubsystemDescriptor.supportedGeometry](xref:UnityEngine.XR.ARSubsystems.XRPlaneSubsystemDescriptor.supportedGeometry).
+- Added support for [XRPlaneSubsystem.GetPlaneGeometry](xref:UnityEngine.XR.ARSubsystems.XRPlaneSubsystem.GetPlaneGeometry(UnityEngine.XR.ARSubsystems.TrackableId)).
+
+### Removed
+
+- Removed Built-in Render Pipeline support for Vulkan rendering. The Built-in Render Pipeline is not supported in Unity 7000.0. To use Vulkan, use the Universal Render Pipeline with the [ARCommandBufferSupportRendererFeature](xref:UnityEngine.XR.ARFoundation.ARCommandBufferSupportRendererFeature).
+
+### Fixed
+
+- Fixed shader compilation errors on Unity 7000.1 or newer by removing the fixed-function `Lighting` and `Fog` commands, which have no effect in programmable shaders and are no longer supported.
+- Fixed a script compilation error in newer Unity versions caused by the obsolete `ScriptingImplementation.Mono2x` enum value.
+
 ## [7.0.0-pre.1] - 2026-11-14
 
 ### Changed
